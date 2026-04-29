@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Core Level Lookup</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; background: #f8f9fa; color: #333; }
+    h1 { color: #0a6ed1; margin-bottom: 4px; }
+    .subtitle { color: #666; margin-bottom: 24px; font-size: 14px; }
+    fieldset { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
+    legend { font-weight: 600; padding: 0 8px; color: #555; }
+    label { display: block; margin-bottom: 12px; font-size: 14px; }
+    input, select { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    input:focus, select:focus { outline: none; border-color: #0a6ed1; box-shadow: 0 0 0 2px rgba(10,110,209,0.15); }
+    button { background: #0a6ed1; color: #fff; border: none; padding: 10px 24px; border-radius: 4px; font-size: 15px; cursor: pointer; width: 100%; }
+    button:hover { background: #085cad; }
+    button:disabled { background: #999; cursor: wait; }
+    #result { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 8px; font-family: 'SF Mono', Consolas, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-all; min-height: 60px; display: none; margin-top: 16px; }
+    #error { color: #c00; margin-top: 12px; font-size: 14px; display: none; }
+    .level-a { color: #2dc26b; font-weight: bold; }
+    .level-b { color: #2dc26b; }
+    .level-c { color: #e6a817; }
+    .level-d { color: #e03e2d; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Clean Core Level Lookup</h1>
+  <p class="subtitle">Query SAP Cloudification Repository via ICF service (ZCL_REPORT_RUNNER)</p>
+
+  <form id="lookup-form">
+    <fieldset>
+      <legend>SAP Connection</legend>
+      <label>Host
+        <input id="host" value="https://ldai1erx.devsys.net.sap:44300" placeholder="https://host:port">
+      </label>
+      <label>User
+        <input id="user" autocomplete="username">
+      </label>
+      <label>Password
+        <input id="pass" type="password" autocomplete="current-password">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lookup Parameters</legend>
+      <label>Object Type
+        <select id="obj">
+          <option value="FUNC">Function Module (FUNC)</option>
+          <option value="CLAS">Class (CLAS)</option>
+          <option value="INTF">Interface (INTF)</option>
+          <option value="PROG">Program (PROG)</option>
+          <option value="DOMA">Domain (DOMA)</option>
+          <option value="DTEL">Data Element (DTEL)</option>
+        </select>
+      </label>
+      <label>Object Name
+        <input id="name" placeholder="e.g. BAPI_SALESORDER_CREATEFROMDAT2" required>
+      </label>
+      <label>Edition
+        <select id="edit">
+          <option value="S4PRIVATE">S/4HANA Private Cloud</option>
+          <option value="S4PUBLIC">S/4HANA Public Cloud</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <button type="submit" id="btn">Lookup</button>
+  </form>
+
+  <div id="error"></div>
+  <pre id="result"></pre>
+
+  <script>
+    const form = document.getElementById('lookup-form');
+    const resultEl = document.getElementById('result');
+    const errorEl = document.getElementById('error');
+    const btn = document.getElementById('btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resultEl.style.display = 'none';
+      errorEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+
+      const host = document.getElementById('host').value.replace(/\/$/, '');
+      const user = document.getElementById('user').value;
+      const pass = document.getElementById('pass').value;
+
+      const params = new URLSearchParams({
+        report: 'ZCLOUD_REPO_LOOKUP',
+        P_OBJ: document.getElementById('obj').value,
+        P_NAME: document.getElementById('name').value.toUpperCase(),
+        P_EDIT: document.getElementById('edit').value,
+      });
+
+      const url = `${host}/sap/bc/zreport_runner?${params}`;
+
+      try {
+        const resp = await fetch(url, {
+          headers: { 'Authorization': 'Basic ' + btoa(user + ':' + pass) }
+        });
+
+        if (!resp.ok) {
+          const text = await resp.text();
+          throw new Error(`HTTP ${resp.status}: ${text}`);
+        }
+
+        const data = await resp.json();
+        resultEl.style.display = 'block';
+        resultEl.textContent = data.lines.join('\n');
+      } catch (err) {
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lookup';
+      }
+    });
+  </script>
+</body>
+</html>
