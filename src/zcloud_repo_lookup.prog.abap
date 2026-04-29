@@ -58,34 +58,6 @@ AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_obj.
     TABLES
       value_tab   = gt_objects.
 
-AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_name.
-  DATA lt_names TYPE TABLE OF ty_value_entry.
-
-  CASE p_obj.
-    WHEN 'FUNC'.
-      SELECT funcname AS key, funcname AS text
-        FROM tfdir
-        INTO CORRESPONDING FIELDS OF TABLE @lt_names
-        UP TO 500 ROWS.
-    WHEN OTHERS.
-      SELECT obj_name AS key, obj_name AS text
-        FROM tadir
-        WHERE pgmid  = 'R3TR'
-          AND object = @p_obj
-        INTO CORRESPONDING FIELDS OF TABLE @lt_names
-        UP TO 500 ROWS.
-  ENDCASE.
-
-  CALL FUNCTION 'F4IF_INT_TABLE_VALUE_REQUEST'
-    EXPORTING
-      retfield    = 'KEY'
-      dynpprog    = sy-repid
-      dynpnr      = sy-dynnr
-      dynprofield = 'P_NAME'
-      value_org   = 'S'
-    TABLES
-      value_tab   = lt_names.
-
 START-OF-SELECTION.
 
   DATA(ls_result) = zcl_cloudif_repo_lookup=>lookup(
