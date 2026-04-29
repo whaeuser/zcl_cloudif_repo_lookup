@@ -47,7 +47,9 @@ AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_obj.
     ( key = 'CLAS' text = 'Class' )
     ( key = 'FUNC' text = 'Function Module' )
     ( key = 'INTF' text = 'Interface' )
-    ( key = 'PROG' text = 'Program' ) ).
+    ( key = 'PROG' text = 'Program' )
+    ( key = 'DOMA' text = 'Domain' )
+    ( key = 'DTEL' text = 'Data Element' ) ).
   CALL FUNCTION 'F4IF_INT_TABLE_VALUE_REQUEST'
     EXPORTING
       retfield    = 'KEY'
@@ -59,6 +61,14 @@ AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_obj.
       value_tab   = gt_objects.
 
 START-OF-SELECTION.
+
+  " DOMA/DTEL are always Level A in S4PRIVATE (not checked)
+  IF ( p_obj = 'DOMA' OR p_obj = 'DTEL' ) AND p_edit = 'S4PRIVATE'.
+    WRITE: / '=== Clean Core Level ==='.
+    WRITE: / 'Level:             ' COLOR COL_POSITIVE, 'A - Released API'.
+    WRITE: / '(DOMA/DTEL are not checked in S/4HANA Private Cloud)'.
+    RETURN.
+  ENDIF.
 
   DATA(ls_result) = zcl_cloudif_repo_lookup=>lookup(
     iv_object  = p_obj
