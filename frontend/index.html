@@ -96,7 +96,7 @@
         P_EDIT: document.getElementById('edit').value,
       });
 
-      const url = `${host}/sap/bc/zreport_runner?${params}`;
+      const url = `${host}/sap/zreport_runner?${params}`;
 
       try {
         const resp = await fetch(url, {
