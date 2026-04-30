@@ -1,5 +1,7 @@
 # ZCL_CLOUDIF_REPO_LOOKUP
 
+> **Archived.** This repository has moved to https://github.tools.sap/D029676/zcl_cloudif_repo_lookup
+
 ABAP class for determining the **Clean Core Level** of an ABAP object using the SAP Cloudification Repository data.
 
 ## Clean Core Levels
